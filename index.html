@@ -90,14 +90,15 @@
      </section>
 
      <!-- Calculator window (starts hidden)-->
-      <section class="window hidden" id="win-calc">
-        <div class="title-bar">
-            <span class="title-text">Calc.exe</span>
-            <button type="button" class="btn-close" data-close="win-calc">✕</button>
-        </div>
-        <div class="window-body calc-body">
-            <input type="text" id="calc-display" readonly placeholder="0" />
-            <div  class="cacl-grid">
+     <section class="window hidden" id="win-calculator">
+  <div class="title-bar">
+    <span class="title-text">Calc.exe</span>
+    <button type="button" class="btn-close" data-close="win-calculator">✕</button>
+  </div>
+  <div class="window-body calc-body">
+    <input type="text" id="calc-display" readonly placeholder="0" />
+    <div class="calc-grid">
+      <!-- keep all your buttons exactly the same -->
                 <button type="button" class="calc-btn" data-val="C">C</button>
                 <button type="button" class="calc-btn" data-val="/">÷</button>
                 <button type="button" class="calc-btn" data-val="*">×</button>
@@ -124,5 +125,14 @@
         </div>
       </section>
  </main>
+
+ <!-- Taskbar-->
+  <footer id="taskbar">
+    <button type="button" id="start-btn">⊞ Start</button>
+    <div id="taskbar-apps"> </div>
+    <div id="clock">00:00</div>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>
