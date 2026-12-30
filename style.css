@@ -272,3 +272,40 @@ font-family: inherit;
     padding: 4px 10px;
     border: 2px solid var(--accent);
 }
+.terminal-body {
+  display: flex;
+  flex-direction: column;
+  height: 320px; 
+  overflow: hidden;
+}
+#term-output {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.term-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#term-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#win-terminal .term-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#win-terminal #term-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}

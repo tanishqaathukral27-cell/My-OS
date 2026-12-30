@@ -131,3 +131,109 @@ document.querySelectorAll(".calc-btn").forEach((btn) => {
     }
   });
 });
+
+
+// TerminalFS (persisted in localStorage)
+const termOutput = document.getElementById("term-output");
+const termInput = document.getElementById("term-input");
+const FS_KEY = "winteros_fs_v1";
+
+const DEFAULT_FS = {
+  "readme.txt": "Welcome to WinterOS v1.0. Type 'help' to see commands.",
+  "notes.txt": "Drafting literature review + prepping for boards.",
+  "todo.txt": "Finish TerminalFS, verify Calc.exe, push final build.",
+};
+
+function loadFS() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FS_KEY));
+    return saved && typeof saved === "object" ? saved : { ...DEFAULT_FS };
+  } catch {
+    return { ...DEFAULT_FS };
+  }
+}
+
+function saveFS(fs) {
+  localStorage.setItem(FS_KEY, JSON.stringify(fs));
+}
+
+let virtualFS = loadFS();
+
+function printTerm(text, cls = "") {
+  if (!termOutput) return;
+  const p = document.createElement("p");
+  if (cls) p.className = cls;
+  p.textContent = text;
+  termOutput.appendChild(p);
+  termOutput.scrollTop = termOutput.scrollHeight;
+}
+
+function runCommand(rawCmd) {
+  const cmd = rawCmd.trim();
+  if (!cmd) return;
+
+  printTerm(`winter@os:~$ ${cmd}`, "term-cmd");
+  const [name, ...args] = cmd.split(/\s+/);
+  const lower = name.toLowerCase();
+
+  if (lower === "help") {
+    printTerm(
+      "commands: help, clear, date, ls, cat <file>, touch <file>, rm <file>, theme <winter|midnight>, resetfs"
+    );
+  } else if (lower === "clear") {
+    if (termOutput) termOutput.innerHTML = "";
+  } else if (lower === "date") {
+    printTerm(new Date().toString());
+  } else if (lower === "ls") {
+    const files = Object.keys(virtualFS);
+    printTerm(files.length ? files.join("  ") : "(empty)");
+  } else if (lower === "cat") {
+    const file = args[0];
+    if (!file) return printTerm("usage: cat <filename>");
+    if (!(file in virtualFS)) return printTerm(`cat: ${file}: No such file`);
+    printTerm(virtualFS[file]);
+  } else if (lower === "touch") {
+    const file = args[0];
+    if (!file) return printTerm("usage: touch <filename>");
+    if (!(file in virtualFS)) {
+      virtualFS[file] = args.slice(1).join(" ") || "";
+      saveFS(virtualFS);
+    }
+    printTerm(`created ${file}`);
+  } else if (lower === "rm") {
+    const file = args[0];
+    if (!file) return printTerm("usage: rm <filename>");
+    if (!(file in virtualFS)) return printTerm(`rm: ${file}: No such file`);
+    delete virtualFS[file];
+    saveFS(virtualFS);
+    printTerm(`removed ${file}`);
+  } else if (lower === "theme") {
+    const mode = (args[0] || "").toLowerCase();
+    if (mode === "midnight") {
+      document.body.classList.add("theme-midnight");
+      printTerm("theme -> midnight");
+    } else if (mode === "winter") {
+      document.body.classList.remove("theme-midnight");
+      printTerm("theme -> winter");
+    } else {
+      printTerm("usage: theme <winter|midnight>");
+    }
+  } else if (lower === "resetfs") {
+    virtualFS = { ...DEFAULT_FS };
+    saveFS(virtualFS);
+    printTerm("filesystem reset to defaults");
+  } else {
+    printTerm(`command not found: ${name}`);
+  }
+}
+
+if (termInput) {
+  printTerm("WinterOS TerminalFS ready. Type 'help'.");
+  termInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const val = termInput.value;
+      termInput.value = "";
+      runCommand(val);
+    }
+  });
+}
