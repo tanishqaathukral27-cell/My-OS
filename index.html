@@ -34,6 +34,21 @@
             <span class="icon-img">🧮</span>
             <span class="icon-label">Calculator</span>
         </button>
+
+        <button type="button" class="icon" data-app="camera">
+            <span class="icon-img">📸</span>
+            <span class="icon-label">Camera</span>
+        </button>
+
+         <button type="button" class="icon" data-app="gallery">
+            <span class="icon-img">🖼️</span>
+            <span class="icon-label">Gallery</span>
+        </button>
+
+         <button type="button" class="icon" data-app="editor">
+            <span class="icon-img">💻</span>
+            <span class="icon-label">Editor</span>
+        </button>
         </nav>
 
     <!-- Windows -->
@@ -124,7 +139,80 @@
             </div>
         </div>
       </section>
+
+      <section class="window hidden" id="win-camera">
+        <div class="title-bar">
+            <span class="title-text">Camera</span>
+            <button type="button" class="btn-close" data-close="win-camera">✕</button>
+        </div>
+        <div class="window-body camera-body">
+            <video id="cam-video" autoplay playsinline muted></video>
+            <div class="cam-controls">
+             <select id="cam-filter">
+                <option value="none">Normal</option>
+                <option value="sepia(0.75) contrast(1.1)">Toasted caramel</option>
+                <option value="grayscale(1) contrast(1.2)">Noir</option>
+                <option value="hue-rotate(-25deg) saturate(1.3)">Spiced vine</option>
+             </select>
+             <button type="button" id="cam-snap">Snap</button>
+             <button type="button" id="cam-stop">Stop</button>
+            </div>
+            <p id="cam-status" class="app-status"></p>
+            <canvas id="cam-canvas" class="hidden"></canvas>
+        </div>
+      </section>
+
+      <!-- Gallery -->
+       <section class="window hidden" id="win-gallery">
+        <div class="title-bar">
+            <span class="title-text">Gallery</span>
+            <button type="button" class="btn-close" data-close="win-gallery">✕</button>
+        </div>
+        <div class="window-body gallery-body">
+            <div class="gallery-toolbar">
+                <span id="gallery-count">0 photos</span>
+                <button type="button" id="gallery-refresh">Refresh</button>
+            </div>
+            <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+       </section>
+
+       <!-- Image editor -->
+        <section class="window hidden" id="win-editor">
+            <div class="title-bar">
+                <span class="title-text">Image editor</span>
+                <button type="button" class="btn-close" data-close="win-editor">✕</button>
+            </div>
+            <div class="window-body editor body">
+                <div class="editor-controls">
+                    <label>Preset
+                        <select id="ed-preset">
+                            <option values="none">None</option>
+                            <option value="caramel">Toasted Caramel</option>
+                            <option value="noir">Noir</option>
+                            <option value="wine">Spiced Wine</option>
+                        </select>
+                    </label>
+                    <label>Bright <input type="range" id="ed-bright" min="50" max="150" value="100" /></label>
+                    <label>Contrast <input type="range" id="ed-contrast" min="50" max="150" value="100" /></label>
+                    <label>Sat <input type="range" id="ed-sat" min="0" max="200" value="100" /></label>
+                   </div>
+                   <div class="editor-actions">
+                    <button type="button" id="ed-rot">Rotate 90</button>
+                    <button type="button" id="ed-flip">Flip H</button>
+                    <button type="button" id="ed-reset">Reset</button>
+                    <button type="button" id="ed-save">Save copy</button>
+                    <button type="button" id="ed-dl">Download</button> 
+                  </div>
+                  <div class="editor-stage">
+                    <canvas id="ed-canvas"></canvas>
+                  </div>
+                </div>
+            </div>
+        </section>
  </main>
+
+ 
 
  <!-- Taskbar-->
   <footer id="taskbar">

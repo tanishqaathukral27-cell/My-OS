@@ -309,3 +309,106 @@ font-family: inherit;
   color: inherit;
   font: inherit;
 }
+
+#desktop .icon-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto); /* 5 in col 1, rest spill into col 2 */
+    grid-auto-columns: max-content;
+    gap: 16px 18px;
+    align-content: start;
+    justify-content: start;
+}
+
+#desktop .icon-grid .icon[data-app="camera"],
+#desktop .icon-grid .icon[data-app="gallery"],
+#desktop .icon-grid .icon[data-app="editor"] {
+    grid-column: 2;
+}
+
+/* Camera gallery editor */
+.camera-body,
+.gallery-body,
+.editor-body {
+    display:flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#cam-video {
+    width: 100%;
+    max-width: 380px;
+    border-radius: 6px;
+    background: #2b211b;
+    transform: scaleX(-1);
+}
+
+.cam-controls,
+.gallery-toolbar,
+.editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.editor-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    font-size: 0.85rem;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 2fr));
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.gallery-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #b68d5c;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.12);
+}
+
+.gallery-card-img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.gallery-card-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.editor-stage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 220px;
+    max-height: 300px;
+    overflow: auto;
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 6px;
+    padding: 6px;
+}
+
+#ed-canvas {
+    max-width: 100%;
+    max-height: 270px;
+}
+
+.app-status {
+    margin: 0;
+    font-size: 0.82rem;
+    opacity: 0.85;
+}
+

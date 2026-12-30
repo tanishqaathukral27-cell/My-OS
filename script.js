@@ -237,3 +237,270 @@ if (termInput) {
     }
   });
 }
+
+// IndexedDB photo store
+const DB_NAME = "winteros_gallery_db";
+const STORE_NAME = "photos";
+
+function openPhotoDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function savePhoto(dataUrl, label = "photo") {
+  const db = await openPhotoDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).add({ dataUrl, label, createAt: Date.now() });
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx, error);
+  });
+}
+
+async function getAllPhotos() {
+  const db = await openPhotoDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => resolve((req.result || []).reverse());
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function deletePhoto(id) {
+  const db = await openPhotoDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// Camera App
+const camVideo = document.getElementById("cam-video");
+const camCanvas = document.getElementById("cam-canvas");
+const camFilter = document.getElementById("cam-filter");
+const camSnapBtn = document.getElementById("cam-snap");
+const camStopBtn = document.getElementById("cam-stop");
+const camStatus = document.getElementById("cam-status");
+let camStream = null;
+
+function setCamStatus(msg) {
+  if (camStatus) camStatus.textContent = msg;
+}
+
+async function startCamera() {
+  if (camStream || !camVideo) return;
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    camVideo.srcObject = camStream;
+    setCamStatus("Camera live.");
+  } catch (err) {
+    setCamStatus(`Camera unavailable: ${err.message}`);
+  }
+}
+
+function stopCamera() {
+  if (!camStream) return;
+  camStream.getTracks().forEach((t) => t.stop());
+  camStream = null;
+  if (camVideo) camVideo.srcObject = null;
+  setCamStatus("Camera stopped.");
+}
+
+document.querySelectorAll('[data-app="camera"]').forEach((btn) => {
+  btn.addEventListener("click", startCamera);
+});
+document.querySelectorAll('[data-close="win-camera"]').forEach((btn) => {
+  btn.addEventListener("click", stopCamera);
+});
+if (camStopBtn) camStopBtn.addEventListener("click", stopCamera);
+
+if (camFilter && camVideo) {
+  camFilter.addEventListener("change", () => {
+    camVideo.style.filter = camFilter.value;
+  });
+}
+
+if (camSnapBtn && camVideo && camCanvas) {
+  camSnapBtn.addEventListener("click", async () => {
+    if (!camStream || !camVideo.videoWidth) return;
+    camCanvas.width = camVideo.videoWidth;
+    camCanvas.height = camVideo.videoHeight;
+    const ctx = camCanvas.getContext("2d");
+    ctx.filter = camFilter ? camFilter.value : "none";
+    ctx.drawImage(camVideo, 0, 0, camCanvas.width, camCanvas.height);
+
+    const dataUrl = camCanvas.toDataURL("image/png");
+    await savePhoto(dataUrl, "capture");
+    setCamStatus("Saved to Gallery.");
+    renderGallery();
+  });
+}
+
+const galleryGrid = document.getElementById("gallery-grid");
+const galleryCount = document.getElementById("gallery-count");
+const galleryRefresh = document.getElementById("gallery-refresh");
+
+async function renderGallery() {
+  if (!galleryGrid) return;
+  const photos = await getAllPhotos();
+  if (galleryCount) {
+    galleryCount.textContent = `${photos.length} ${photos.length === 1 ? "photo" : "photos"}`;
+  }
+  galleryGrid.innerHTML = "";
+
+  photos.forEach((photo) => {
+    const card = document.createElement("div");
+    card.className = "gallery-card";
+
+    const img = document.createElement("img");
+    img.src = photo.dataUrl;
+    img.alt = photo.label || "Saved photo";
+
+    const actions = document.createElement("div");
+    actions.className = "gallery-card-actions";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.textContent = "Edit";
+    editBtn.addEventListener("click", () => {
+      loadImageIntoEditor(photo.dataUrl);
+      openApp("editor");
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.textContent = "Delete";
+    delBtn.addEventListener("click", async () => {
+      await deletePhoto(photo.id);
+      renderGallery();
+    });
+
+    actions.append(editBtn, delBtn);
+    card.append(img, actions);
+    galleryGrid.appendChild(card);
+  });
+}
+
+document.querySelectorAll('[data-app="gallery"]').forEach((btn) => {
+  btn.addEventListener("click", renderGallery);
+});
+if (galleryRefresh) galleryRefresh.addEventListener("click", renderGallery);
+
+// Image Editor App
+const edCanvas = document.getElementById("ed-canvas");
+const edPreset = document.getElementById("ed-preset");
+const edBright = document.getElementById("ed-bright");
+const edContrast = document.getElementById("ed-contrast");
+const edSat = document.getElementById("ed-sat");
+const edRotBtn = document.getElementById("ed-rot");
+const edFlipBtn = document.getElementById("ed-flip");
+const edResetBtn = document.getElementById("ed-reset");
+const edSaveBtn = document.getElementById("ed-save");
+const edDlBtn = document.getElementById("ed-dl");
+
+let sourceImg = null;
+let editorState = { rotation: 0, flipX: false };
+
+function buildFilterString() {
+  const b = edBright ? Number(edBright.value) : 100;
+  const c = edContrast ? Number(edContrast.value) : 100;
+  const s = edSat ? Number(edSat.value) : 100;
+  const preset = edPreset ? edPreset.value : "none";
+
+  const parts = [`brightness(${b}%)`, `contrast(${c}%)`, `saturate(${s}%)`];
+  if (preset === "caramel") parts.push("sepia(0.75) contrast(1.1)");
+  if (preset === "noir") parts.push("grayscale(1) contrast(1.2)");
+  if (preset === "wine") parts.push("hue-rotate(-25deg) saturate(1.35)");
+  return parts.join(" ");
+}
+
+function renderEditor() {
+  if (!edCanvas || !sourceImg) return;
+  const ctx = edCanvas.getContext("2d");
+  const swap = editorState.rotation % 180 !== 0;
+  const baseW = sourceImg.naturalWidth || sourceImg.width;
+  const baseH = sourceImg.naturalHeight || sourceImg.height;
+
+  edCanvas.width = swap ? baseH : baseW;
+  edCanvas.height = swap ? baseW : baseH;
+
+  ctx.save();
+  ctx.filter = buildFilterString();
+  ctx.translate(edCanvas.width / 2, edCanvas.height / 2);
+  ctx.rotate((editorState.rotation * Math.PI) / 180);
+  ctx.scale(editorState.flipX ? -1 : 1, 1);
+  ctx.drawImage(sourceImg, -baseW / 2, -baseH / 2, baseW, baseH);
+  ctx.restore();
+}
+
+function loadImageIntoEditor(dataUrl) {
+  const img = new Image();
+  img.onload = () => {
+    sourceImg = img;
+    editorState = { rotation: 0, flipX: false };
+    if (edPreset) edPreset.value = "none";
+    if (edBright) edBright.value = 100;
+    if (edContrast) edContrast.value = 100;
+    if (edSat) edSat.value = 100;
+    renderEditor();
+  };
+  img.src = dataUrl;
+}
+
+[edPreset, edBright, edContrast, edSat].forEach((el) => {
+  if (el) el.addEventListener("input", renderEditor);
+});
+
+if (edRotBtn) {
+  edRotBtn.addEventListener("click", () => {
+    editorState.rotation = (editorState.rotation + 90) % 360;
+    renderEditor();
+  });
+}
+if (edFlipBtn) {
+  edFlipBtn.addEventListener("click", () => {
+    editorState.flipX = !editorState.flipX;
+    renderEditor();
+  });
+}
+if (edResetBtn) {
+  edResetBtn.addEventListener("click", () => {
+    editorState = { rotation: 0, flipX: false };
+    if (edPreset) edPreset.value = "none";
+    if (edBright) edBright.value = 100;
+    if (edContrast) edContrast.value = 100;
+    if (edSat) edSat.value = 100;
+    renderEditor();
+  });
+}
+if (edSaveBtn && edCanvas) {
+  edSaveBtn.addEventListener("click", async () => {
+    if (!sourceImg) return;
+    await savePhoto(edCanvas.toDataURL("image/png"), "edited");
+    renderGallery();
+    openApp("gallery");
+  });
+}
+if (edDlBtn && edCanvas) {
+  edDlBtn.addEventListener("click", () => {
+    if (!sourceImg) return;
+    const a = document.createElement("a");
+    a.href = edCanvas.toDataURL("image/png");
+    a.download = `winteros-edit-${Date.now()}.png`;
+    a.click();
+  });
+}
+
+renderGallery();
