@@ -3,6 +3,12 @@ const clockEl = document.getElementById("clock");
 
 let topZ = 10;
 
+const MPA_ROUTES = {
+  mp3: "mp3.html",
+  music: "mp3.html",
+  youtube: "youtube/youtube.html",
+};
+
 function focusWindow(win) {
   if (!win) return;
   topZ += 1;
@@ -10,18 +16,19 @@ function focusWindow(win) {
 }
 
 function openApp(appName) {
+  const key = (appName || "").trim().toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(MPA_ROUTES, key)) {
+    window.location.href = MPA_ROUTES[key];
+    return;
+  }
+
   const win = document.getElementById(`win-${appName}`);
   if (!win) return;
   win.classList.remove("hidden");
   focusWindow(win);
-
-  if (app="mp3") {
-  window.location.href = "mp3.html";
-  return;
-}
 }
 
-// Open windows from desktop icons
+// Open windows / MPA apps from desktop icons
 document.querySelectorAll("[data-app]").forEach((btn) => {
   btn.addEventListener("click", () => openApp(btn.dataset.app));
 });
@@ -104,9 +111,6 @@ document.querySelectorAll("[data-theme]").forEach((btn) => {
     document.body.classList.toggle("theme-midnight", theme === "midnight");
   });
 });
-
-
-// Calculator
 // Calculator
 const calcDisplay = document.getElementById("calc-display");
 
@@ -136,7 +140,6 @@ document.querySelectorAll(".calc-btn").forEach((btn) => {
     }
   });
 });
-
 
 // TerminalFS (persisted in localStorage)
 const termOutput = document.getElementById("term-output");
@@ -265,9 +268,9 @@ async function savePhoto(dataUrl, label = "photo") {
   const db = await openPhotoDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
-    tx.objectStore(STORE_NAME).add({ dataUrl, label, createAt: Date.now() });
+    tx.objectStore(STORE_NAME).add({ dataUrl, label, createdAt: Date.now() });
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx, error);
+    tx.onerror = () => reject(tx.error);
   });
 }
 
@@ -509,8 +512,60 @@ if (edDlBtn && edCanvas) {
 }
 
 renderGallery();
+// Weather window (Open-Meteo, JS-driven icon)
+const weatherInput = document.getElementById("weather-city");
+const weatherBtn = document.getElementById("citysearch");
+const weatherStatus = document.getElementById("weather-status");
+const weatherIcon = document.querySelector("#win-weather .weather-icon");
+const weatherTemp = document.querySelector("#win-weather .temp");
+const weatherCity = document.querySelector("#win-weather .city");
+const weatherHumidity = document.querySelector("#win-weather .humidity");
 
+function iconFromCode(code) {
+  if (code === 0) return "☀️";
+  if (code <= 2) return "🌤️";
+  if (code === 3) return "☁️";
+  if (code === 45 || code === 48) return "🌫️";
+  if (code >= 51 && code <= 67) return "🌧️";
+  if (code >= 71 && code <= 77) return "❄️";
+  if (code >= 80 && code <= 82) return "🌦️";
+  if (code >= 95) return "⛈️";
+  return "🌡️";
+}
 
+async function fetchWeather(cityName) {
+  const query = (cityName || "").trim();
+  if (!query || !weatherStatus) return;
 
-//Mp3 player
+  weatherStatus.textContent = "Loading...";
+  try {
+    const geoRes = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1`
+    );
+    const geo = await geoRes.json();
+    const place = geo.results?.[0];
+    if (!place) {
+      weatherStatus.textContent = "City not found.";
+      return;
+    }
 
+    const wxRes = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,weather_code`
+    );
+    const wx = await wxRes.json();
+    const cur = wx.current;
+
+    if (weatherIcon) weatherIcon.textContent = iconFromCode(cur.weather_code);
+    if (weatherTemp) weatherTemp.textContent = `${Math.round(cur.temperature_2m)}℃`;
+    if (weatherCity) weatherCity.textContent = place.name;
+    if (weatherHumidity) weatherHumidity.textContent = `${cur.relative_humidity_2m}%`;
+    weatherStatus.textContent = "Updated.";
+  } catch (err) {
+    weatherStatus.textContent = `Error: ${err.message}`;
+  }
+}
+
+weatherBtn?.addEventListener("click", () => fetchWeather(weatherInput?.value));
+weatherInput?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") fetchWeather(weatherInput.value);
+});

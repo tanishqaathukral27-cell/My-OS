@@ -53,6 +53,10 @@
             <span class="icon-img">🎵</span>
             <span class="icon-label">Mp3</span>
         </button>
+        <button type="button" class="icon" data-app="weather">
+            <span class="icon-img">☁️</span>
+            <span class="icon-label">Weather</span>
+        </button>
         </nav>
 
     <!-- Windows -->
@@ -215,6 +219,32 @@
             </div>
         </section>
 
+        <section>
+  <div class="window hidden" id="win-weather">
+    <div class="title-bar">
+      <span class="title-text">Weather</span>
+      <button type="button" class="btn-close" data-close="win-weather">✕</button>
+    </div>
+    <div class="search">
+      <input type="text" id="weather-city" placeholder="Enter city name" spellcheck="false">
+      <button type="button" class="citysearch" id="citysearch">🔍</button>
+    </div>
+    <p id="weather-status" class="app-status"></p>
+    <div class="weather">
+      <span class="weather-icon" id="weather-icon" aria-hidden="true">☁️</span>
+      <h1 class="temp">22℃</h1>
+      <h2 class="city">Delhi</h2>
+      <div class="details">
+        <div class="col">
+          <div>
+            <p class="humidity">50%</p>
+            <p>Humidity</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
  </main>
 
  

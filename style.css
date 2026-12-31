@@ -413,3 +413,42 @@ font-family: inherit;
     opacity: 0.85;
 }
 
+#win-weather .search {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+#win-weather #weather-city {
+  flex: 1;
+  min-width: 0;
+}
+
+#win-weather .weather {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+#win-weather .weather-icon {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+#win-weather .temp {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+#win-weather .city {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+#win-weather .details {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
