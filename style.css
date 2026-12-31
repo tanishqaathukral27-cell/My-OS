@@ -322,7 +322,8 @@ font-family: inherit;
 
 #desktop .icon-grid .icon[data-app="camera"],
 #desktop .icon-grid .icon[data-app="gallery"],
-#desktop .icon-grid .icon[data-app="editor"] {
+#desktop .icon-grid .icon[data-app="editor"],
+#desktop .icon-grid .icon[data-app="mp3"] {
     grid-column: 2;
 }
 

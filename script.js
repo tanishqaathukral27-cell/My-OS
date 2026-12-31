@@ -14,6 +14,11 @@ function openApp(appName) {
   if (!win) return;
   win.classList.remove("hidden");
   focusWindow(win);
+
+  if (app="mp3") {
+  window.location.href = "mp3.html";
+  return;
+}
 }
 
 // Open windows from desktop icons
@@ -504,3 +509,8 @@ if (edDlBtn && edCanvas) {
 }
 
 renderGallery();
+
+
+
+//Mp3 player
+

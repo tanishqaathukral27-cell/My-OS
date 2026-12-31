@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>My operating system</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="music.css">
+</head>
+<body>
+  <a href="../index.html" class="close-corner" aria-label="Back to WinterOS">×</a>
+  <nav>
+    <ul>
+      <li class="brand"><img src="music/logo.png" alt="mp3-player">Music</li>
+      <li>Home</li>
+      <li>About</li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="songlist">
+      <h1>Peak songs</h1>
+      <div>
+        <div class="songItem">
+          <img src="music/covers/1.jpg" alt="1" class="cover">
+          <img src="music/play.svg" alt="play" class="iconplay">
+          <span>Legion</span>
+          <span class="songlistplay"><span>05:34</span></span>
+        </div>
+        <div class="songItem">
+          <img src="music/covers/2.jpg" alt="1" class="cover">
+          <img src="music/play.svg" alt="play" class="iconplay">
+          <span>Trap</span>
+          <span class="songlistplay"><span>02:33</span></span>
+        </div>
+        <div class="songItem">
+          <img src="music/covers/3.jpg" alt="1" class="cover">
+          <img src="music/play.svg" alt="play" class="iconplay">
+          <span>They mad</span>
+          <span class="songlistplay"><span>04:23</span></span>
+        </div>
+        <div class="songItem">
+          <img src="music/covers/4.jpg" alt="1" class="cover">
+          <img src="music/play.svg" alt="play" class="iconplay">
+          <span>Rich the kid</span>
+          <span class="songlistplay"><span>04:26</span></span>
+        </div>
+        <div class="songItem">
+          <img src="music/covers/5.jpg" alt="1" class="cover">
+          <img src="music/play.svg" alt="play" class="iconplay">
+          <span>Destiny</span>
+          <span class="songlistplay"><span>03:27</span></span>
+        </div>
+        <div class="songItem">
+          <img src="music/covers/6.jpg" alt="1" class="cover">
+          <img src="music/play.svg" alt="play" class="iconplay">
+          <span>The safety dance</span>
+          <span class="songlistplay"><span>03:24</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="songbanner"></div>
+  </div>
+
+  <div class="bottom">
+    <input type="range" class="range" id="range" name="range" min="0" max="100" value="0">
+    <div class="icons">
+      <img src="music/backward-solid-full.svg" alt="backward" class="play" id="backward">
+      <img src="music/play.svg" alt="play" class="play" id="masterplay">
+      <img src="music/forward-solid-full.svg" alt="forward" class="play" id="forward">
+    </div>
+  </div>
+  <script src="mp3.js"></script>
+</body>
+</html>
