@@ -569,3 +569,78 @@ weatherBtn?.addEventListener("click", () => fetchWeather(weatherInput?.value));
 weatherInput?.addEventListener("keydown", (e) => {
   if (e.key === "Enter") fetchWeather(weatherInput.value);
 });
+
+// To do list
+const todoForm = document.getElementById("todo-form");
+const todoInput = document.getElementById("todo-input");
+const todoList = document.getElementById("todo-list");
+
+const TODO_KEY = "winteros_todo_v1";
+
+function saveTodos() {
+  localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+}
+
+function loadTodos() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TODO_KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+let todos = loadTodos();
+
+todoForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = (todoInput?.value || "").trim();
+  if (!text) return;
+
+  todos.push({
+    id: Date.now(),
+    text,
+    done: false,
+  });
+
+  todoInput.value = "";
+  todoInput.focus();
+  saveTodos();
+  renderTodos();
+});
+
+function renderTodos() {
+  if (!todoList) return;
+  todoList.innerHTML = "";
+
+  todos.forEach((todo) => {
+    const li = document.createElement("li");
+    li.className = todo.done ? "todo-item done" : "todo-item";
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = todo.done;
+    cb.addEventListener("change", () => {
+      todo.done = cb.checked;
+      saveTodos();
+      renderTodos();
+    });
+
+    const span = document.createElement("span");
+    span.textContent = todo.text;
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.textContent = "Delete";
+    del.addEventListener("click", () => {
+      todos = todos.filter((t) => t.id !== todo.id);
+      saveTodos();
+      renderTodos();
+    });
+
+    li.append(cb, span, del);
+    todoList.appendChild(li);
+  });
+}
+
+renderTodos();

@@ -57,7 +57,15 @@
             <span class="icon-img">☁️</span>
             <span class="icon-label">Weather</span>
         </button>
-        </nav>
+        <button type="button" class="icon" data-app="todo">
+            <span class="icon-img">✅</span>
+            <span class="icon-label">To Do List</span>
+        </button>
+        <a href="youtube.html" class="icon">
+            <span class="icon-img">📺</span>
+            <span class="icon-label">Youtube</span>
+        </a>
+    </nav>
 
     <!-- Windows -->
      <!-- Notes windows (starts visible)-->
@@ -244,6 +252,22 @@
       </div>
     </div>
   </div>
+</section>
+
+<section>
+    <div class="window hidden" id="win-todo">
+        <div class="title-bar">
+            <span class="title-text">To Do List</span>
+            <button type="button" class="btn-close" data-close="win-todo">✕</button>
+        </div>
+        <div class="window-body">
+            <form id="todo-form">
+                <input type="text" id="todo-input" placeholder="Add a new task..." autocomplete="off" />
+                <button type="submit">Add</button>
+            </form>
+            <ul id="todo-list"></ul>
+        </div>
+    </div>
 </section>
  </main>
 
